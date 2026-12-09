@@ -700,13 +700,41 @@ void TIntermediate::mergeModes(TInfoSink& infoSink, TIntermediate& unit)
 // and might have overlaps that are not the same symbol, or might have different
 // IDs for what should be the same shared symbol.
 //
+//
+// The first unit's top-level sequence and linker-object list, as new nodes
+// holding the same children. Merging appends the other units' bodies and
+// linker objects to these lists; if they were the unit's own, the unit would
+// keep them, and the next program (or stage) that links it would find every
+// such function body twice.
+//
+static TIntermNode* copyGlobals(TIntermNode* root)
+{
+    TIntermAggregate* from = root->getAsAggregate();
+
+    if (from == nullptr || from->getSequence().empty() || from->getSequence().back()->getAsAggregate() == nullptr ||
+        from->getSequence().back()->getAsAggregate()->getOp() != EOpLinkerObjects)
+        return root;
+
+    TIntermAggregate* fromObjects = from->getSequence().back()->getAsAggregate();
+    TIntermAggregate* globals = new TIntermAggregate(from->getOp());
+    TIntermAggregate* objects = new TIntermAggregate(EOpLinkerObjects);
+
+    globals->setLoc(from->getLoc());
+    globals->getSequence() = from->getSequence();
+    objects->setLoc(fromObjects->getLoc());
+    objects->getSequence() = fromObjects->getSequence();
+    globals->getSequence().back() = objects;
+
+    return globals;
+}
+
 void TIntermediate::mergeTrees(TInfoSink& infoSink, TIntermediate& unit)
 {
     if (unit.treeRoot == nullptr)
         return;
 
     if (treeRoot == nullptr) {
-        treeRoot = unit.treeRoot;
+        treeRoot = copyGlobals(unit.treeRoot);
         return;
     }
 
