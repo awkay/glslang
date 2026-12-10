@@ -1,3 +1,14 @@
+# glslang for MooGL
+
+This repository is the glslang that [MooGL](https://github.com/awkay/MooGL), an OpenGL 4.6 implementation on Apple's Metal, builds against. It is a fork of [BryanHaley/glslang](https://github.com/BryanHaley/glslang) (branch `mgl`), which is itself a fork of [KhronosGroup/glslang](https://github.com/KhronosGroup/glslang). All of that prior work is kept as it was; this fork's `main` branch adds two changes on top of it:
+
+- A shader stage made of several compilation units can be linked more than once without its function bodies being found twice.
+- The `GL_ARB_shader_draw_parameters` built-ins (`gl_BaseVertexARB`, `gl_BaseInstanceARB`, `gl_DrawIDARB`) are declared from GLSL 1.40, as the extension allows, not only from 4.40. The `#extension` directive still gates them.
+
+The licensing is unchanged from the prior work: see [LICENSE.txt](LICENSE.txt). The rest of this file is the upstream README.
+
+---
+
 ![Continuous Integration](https://github.com/KhronosGroup/glslang/actions/workflows/continuous_integration.yml/badge.svg)
 ![Continuous Deployment](https://github.com/KhronosGroup/glslang/actions/workflows/continuous_deployment.yml/badge.svg)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/KhronosGroup/glslang/badge)](https://securityscorecards.dev/viewer/?uri=github.com/KhronosGroup/glslang)
